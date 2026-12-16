@@ -56,19 +56,21 @@ public abstract class KickButtonMixin {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
-		int by = h - 44;
+		int bottomY = h / 2 + 20;
 		for (var c : ((Screen) self).children()) {
-			if (c instanceof AbstractWidget aw && aw.visible && aw.getY() + aw.getHeight() > by - 40 && aw.getY() < h - 20) {
-				by = Math.max(by, aw.getY() + aw.getHeight() + 4);
+			if (c instanceof AbstractWidget aw && aw.visible) {
+				bottomY = Math.max(bottomY, aw.getY() + aw.getHeight());
 			}
 		}
-		by = Math.min(by, h - 24);
-		MultiLineTextWidget t = new MultiLineTextWidget(w / 2 - 150, Math.max(4, by - 26), Component.literal(
+		int textY = Math.min(bottomY + 12, h - 52);
+		MultiLineTextWidget t = new MultiLineTextWidget(0, textY, Component.literal(
 			T.t("Found in the kick message: ", "In der Kick-Meldung gefunden: ", "Trouvé dans le message : ", "Encontrado en el mensaje: ") + String.join(", ", found.values())), ((Screen) self).getFont());
-		t.setMaxWidth(300);
+		t.setMaxWidth(Math.min(320, w - 32));
 		t.setCentered(true);
+		t.setX((w - t.getWidth()) / 2);
 		modcloak$text = addRenderableWidget(t);
-		AbstractWidget b = Button.builder(Component.literal(T.t("Reconnect and hide mods", "Neu verbinden und Mods verstecken", "Reconnecter et cacher les mods", "Reconectar y ocultar mods")), btn -> {
+		int by = Math.min(textY + t.getHeight() + 8, h - 28);
+		AbstractWidget b = Button.builder(Component.literal(T.t("Reconnect and disable mods", "Neu verbinden und Mods deaktivieren", "Reconnecter et désactiver les mods", "Reconectar y desactivar mods")), btn -> {
 			Cloak.activate(found.keySet());
 			var a = Cloak.lastAddress();
 			ServerData d = Cloak.lastData();
