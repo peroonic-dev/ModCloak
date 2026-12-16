@@ -51,8 +51,11 @@ public abstract class KickButtonMixin {
 		if (Cloak.lastAddress() == null || Cloak.lastData() == null) {
 			return;
 		}
-		Map<String, String> found = Matcher.find(((DisconnectedScreenAccessor) ds).modcloak$details().reason().getString());
-		if (found.isEmpty()) {
+		String reason = ((DisconnectedScreenAccessor) ds).modcloak$details().reason().getString();
+		Map<String, String> found = Matcher.find(reason);
+		String low = reason.toLowerCase();
+		boolean genericModKick = found.isEmpty() && (low.contains("mod") || low.contains("client") || low.contains("fabric") || low.contains("vanilla") || low.contains("disallowed") || low.contains("blacklisted") || low.contains("forbidden"));
+		if (found.isEmpty() && !genericModKick) {
 			return;
 		}
 		Minecraft mc = Minecraft.getInstance();
@@ -63,14 +66,23 @@ public abstract class KickButtonMixin {
 			}
 		}
 		int textY = Math.min(bottomY + 12, h - 52);
-		MultiLineTextWidget t = new MultiLineTextWidget(0, textY, Component.literal(
-			T.t("Found in the kick message: ", "In der Kick-Meldung gefunden: ", "Trouvé dans le message : ", "Encontrado en el mensaje: ") + String.join(", ", found.values())), ((Screen) self).getFont());
+		String msg = found.isEmpty()
+			? T.t("Possible mod kick detected. Pick mods to disable for this server.", "Möglicher Mod-Kick erkannt. Wähle Mods zum Deaktivieren.", "Kick de mod détecté. Choisissez les mods à désactiver.", "Posible kick por mod. Elige qué mods desactivar.")
+			: T.t("Found in the kick message: ", "In der Kick-Meldung gefunden: ", "Trouvé dans le message : ", "Encontrado en el mensaje: ") + String.join(", ", found.values());
+		MultiLineTextWidget t = new MultiLineTextWidget(0, textY, Component.literal(msg), ((Screen) self).getFont());
 		t.setMaxWidth(Math.min(320, w - 32));
 		t.setCentered(true);
 		t.setX((w - t.getWidth()) / 2);
 		modcloak$text = addRenderableWidget(t);
 		int by = Math.min(textY + t.getHeight() + 8, h - 28);
-		AbstractWidget b = Button.builder(Component.literal(T.t("Reconnect and disable mods", "Neu verbinden und Mods deaktivieren", "Reconnecter et désactiver les mods", "Reconectar y desactivar mods")), btn -> {
+		String btnText = found.isEmpty()
+			? T.t("Select mods to disable...", "Mods zum Deaktivieren wählen...", "Choisir les mods...", "Elegir mods...")
+			: T.t("Reconnect and disable mods", "Neu verbinden und Mods deaktivieren", "Reconnecter et désactiver les mods", "Reconectar y desactivar mods");
+		AbstractWidget b = Button.builder(Component.literal(btnText), btn -> {
+			if (found.isEmpty()) {
+				mc.gui.setScreen(new dev.modcloak.ConfigScreen((Screen) self));
+				return;
+			}
 			Cloak.activate(found.keySet());
 			var a = Cloak.lastAddress();
 			ServerData d = Cloak.lastData();
