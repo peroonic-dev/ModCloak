@@ -67,6 +67,41 @@ public final class Cloak {
 		}
 	}
 
+	public static void onDisconnect() {
+		hidden = Collections.emptySet();
+		server = "";
+	}
+
+	public static boolean isKeyBlocked(String keyName, String category) {
+		if (!active()) return false;
+		String k = keyName == null ? "" : keyName.toLowerCase();
+		String c = category == null ? "" : category.toLowerCase();
+		for (String id : hidden) {
+			String norm = id.toLowerCase();
+			if (k.contains(norm) || c.contains(norm)) return true;
+			String compact = norm.replace("_", "").replace("-", "");
+			if (compact.length() >= 4 && (k.replace("_", "").contains(compact) || c.replace("_", "").contains(compact))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public static boolean isClassBlocked(Class<?> cls) {
+		if (!active() || cls == null) return false;
+		String name = cls.getName().toLowerCase();
+		if (name.startsWith("net.minecraft.") || name.startsWith("dev.modcloak.") || name.startsWith("com.terraformersmc.modmenu.")) {
+			return false;
+		}
+		for (String id : hidden) {
+			String norm = id.toLowerCase().replace("-", "").replace("_", "");
+			if (norm.length() >= 3 && name.replace("_", "").contains(norm)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public static void joining(ServerAddress a, ServerData d) {
 		String key = a.getHost().toLowerCase() + ":" + a.getPort();
 		server = key;
