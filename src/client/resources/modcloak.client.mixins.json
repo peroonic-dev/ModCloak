@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"package": "dev.modcloak.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"client": [
+		"ConnectScreenMixin",
+		"DisconnectedScreenAccessor",
+		"KickButtonMixin",
+		"ClientBrandMixin",
+		"ClientLanguageMixin"
+	],
+	"injectors": { "defaultRequire": 1 }
+}

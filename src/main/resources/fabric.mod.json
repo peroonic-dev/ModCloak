@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "modcloak",
+	"version": "${version}",
+	"name": "ModCloak",
+	"description": "If a server kicks you for a mod, ModCloak finds it and rejoins with that mod hidden from the server.",
+	"authors": ["NUTCRACKER"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.modcloak.ModCloak"],
+		"modmenu": ["dev.modcloak.ModMenuEntry"]
+	},
+	"mixins": [
+		{ "config": "modcloak.client.mixins.json", "environment": "client" }
+	],
+	"depends": {
+		"fabricloader": ">=0.19.0",
+		"minecraft": "~26.3",
+		"java": ">=25"
+	}
+}
