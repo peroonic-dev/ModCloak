@@ -5,7 +5,7 @@
 	"name": "ModCloak",
 	"description": "If a server kicks you for a mod, ModCloak finds it and rejoins with that mod hidden from the server.",
 	"authors": ["NUTCRACKER"],
-	"license": "MIT",
+	"license": "All-Rights-Reserved",
 	"environment": "client",
 	"entrypoints": {
 		"client": ["dev.modcloak.ModCloak"],
